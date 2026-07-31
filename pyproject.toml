@@ -29,9 +29,16 @@ dev = [
   "pytest>=8.0",
   "ruff>=0.12",
 ]
+# The self-hosted developer API server (matilda-api). Optional: the UCI engine
+# and Python API work without it.
+api = [
+  "fastapi>=0.110",
+  "uvicorn>=0.29",
+]
 
 [project.scripts]
 matilda-uci = "matilda_uci.cli:main"
+matilda-api = "matilda_uci.devapi.server:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
