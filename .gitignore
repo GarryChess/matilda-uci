@@ -16,5 +16,8 @@ build/
 # The curated 6-game demo set in demos/games/ stays tracked.
 demos/games/*_sims/
 
-# Local task notes, not part of the repo.
+# Local task notes and the hosted-API design draft — kept locally, not part of
+# the repo. DESIGN.md is the AWS-hosted developer-API design; its home is the
+# backend repo, not here.
 currentTask.*
+docs/developer-api/DESIGN.md
