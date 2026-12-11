@@ -104,13 +104,16 @@ Three files make a personalized Matilda:
 
 1. **the base model** (`base_3k.pt`) — ships with Matilda;
 2. **the style transformation** (`style_token_3k.pt`) — the trained projection
-   that turns an embedding into a context nudge; ships with Matilda;
+   that turns an embedding into a context nudge; ships with Matilda. It is
+   tied to its base: a style transformation only works with the base it was
+   trained on, and a style vector only with the transformation it was fitted
+   against;
 3. **the player's 32-d embedding** — yours to supply at runtime. This is the
    only artifact you produce for a new player, and it "just works":
 
 ```python
 model = MatildaModel("checkpoints/base_3k.pt")
-pid = model.load_style_vector("checkpoints/style_token_3k.pt", "tal.pt")
+pid = model.load_style_vector("checkpoints/style_token_3k.pt", "my_player.pt")
 pred = model.predict(board, pid=pid)     # imitate the supplied player
 pred = model.predict(board)              # style-free: no weights needed at all
 ```
@@ -118,9 +121,13 @@ pred = model.predict(board)              # style-free: no weights needed at all
 Fit a vector from a PGN of the player's games with
 `demos/fit_style_vector.py` (only the 32-d row optimizes; base and
 transformation stay frozen — the paper's post-hoc fit; break-even ≈60 moves,
-clearly positive past ≈100). Measured on held-out moves: a Tal vector (2000
-OTB moves) predicts Tal **7.8% better** (NLL) than the style-free base; a
-Magnus vector from his lichess blitz account gains **2.7%**. Via UCI, the
+clearly positive past ≈100). The bundled vectors in `demos/style_vectors/`
+(Tal, Kasparov, Magnus) were fitted against the v1 preprint pair, so load
+them with `base_3k_v1.pt` + `style_token_3k_v1.pt` (or refit them against the
+camera-ready pair with `demos/fit_style_vector.py`). Measured on held-out
+moves with the v1 pair: a Tal vector (2000 OTB moves) predicts Tal **7.8%
+better** (NLL) than the style-free base; a Magnus vector from his lichess
+blitz account gains **2.7%**. Via UCI, the
 same is `StyleCheckpoint` + `StyleVector`; `demos/style_demo.py` visualizes
 per-position distribution shifts.
 
@@ -174,7 +181,8 @@ Runtime requirements: `torch`, `numpy`, `python-chess`, and `maia3-runtime`
 
 Weights: the re-ranker checkpoints resolve through
 `matilda_uci.assets.resolve_checkpoint` — an existing path is used as-is; a
-released name (`base_3k.pt`, `style_token_3k.pt`, `maia3_zero.pt`) is found
+released name (`base_3k.pt`, `style_token_3k.pt`, `maia3_zero.pt`, and the
+v1 preprint models `base_3k_v1.pt`, `style_token_3k_v1.pt`) is found
 in a checkout's `checkpoints/` (git-lfs) or downloaded once, sha256-verified,
 into `~/.cache/matilda-uci` (override with `$MATILDA_UCI_CACHE`). Maia-3 23M
 (~88 MB) auto-downloads to `HF_HOME` on first use.

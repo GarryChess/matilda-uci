@@ -82,3 +82,22 @@ def test_repo_checkout_wins_before_cache(isolated, monkeypatch, tmp_path) -> Non
     (repo / "base_3k.pt").write_bytes(b"from-checkout")
     monkeypatch.setattr(assets, "_repo_checkpoints", lambda: repo)
     assert resolve_checkpoint("base_3k.pt") == str(repo / "base_3k.pt")
+
+
+def test_legacy_v1_names_download_original_assets(isolated, monkeypatch) -> None:
+    """``*_v1.pt`` resolve to the original checkpoints-v1 release assets."""
+    cache, release = isolated
+    monkeypatch.setattr(assets, "_RELEASE_URL", release.as_uri() + "/{tag}/{name}")
+    (release / "checkpoints-v1").mkdir()
+    _publish(release / "checkpoints-v1", "base_3k.pt", b"v1-bytes", monkeypatch)
+    monkeypatch.setitem(assets.KNOWN_CHECKPOINTS, "base_3k_v1.pt",
+                        hashlib.sha256(b"v1-bytes").hexdigest())
+    path = resolve_checkpoint("base_3k_v1.pt")
+    assert path == str(cache / "base_3k_v1.pt")
+    assert (cache / "base_3k_v1.pt").read_bytes() == b"v1-bytes"
+
+
+def test_released_table_matches_known_checkpoints() -> None:
+    assert set(assets.RELEASED) == set(assets.KNOWN_CHECKPOINTS)
+    assert assets.RELEASED["base_3k.pt"][0] == "checkpoints-v2"
+    assert assets.RELEASED["base_3k_v1.pt"][:2] == ("checkpoints-v1", "base_3k.pt")

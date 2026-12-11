@@ -24,19 +24,40 @@ from pathlib import Path
 logger = logging.getLogger(__name__)
 
 _RELEASE_URL = (
-    "https://github.com/GarryChess/matilda-uci/releases/download/"
-    "checkpoints-v1/{name}"
+    "https://github.com/GarryChess/matilda-uci/releases/download/{tag}/{name}"
 )
 
-# name -> sha256 of the released artifact
-KNOWN_CHECKPOINTS = {
-    "base_3k.pt":
-        "271aece522a785f3f4e5dfd7f17939ce8f83a3f7a00ee6d456534971ecb55acf",
-    "style_token_3k.pt":
-        "58d5875a6ef1833a79acfb1e24347d7253882c042d1f887b654bb0208527f513",
-    "maia3_zero.pt":
+# name -> (release tag, asset name in that release, sha256)
+#
+# checkpoints-v2: the AAAI-27 camera-ready models (the paper's final Matilda,
+# seed 0, and its jointly trained style transformation). checkpoints-v1: the
+# original preprint models, kept under ``*_v1.pt`` names so existing style
+# vectors (fitted in the v1 style space) keep working.
+RELEASED = {
+    "base_3k.pt": (
+        "checkpoints-v2", "base_3k.pt",
+        "f6495504a89c833593c5d394515fd6b1d1ca00e221329adff42ff182433f112d",
+    ),
+    "style_token_3k.pt": (
+        "checkpoints-v2", "style_token_3k.pt",
+        "fd104d905e566fd0d84469f6ed39a52751164d1b86e2e59d2acb26f8cf184c67",
+    ),
+    "maia3_zero.pt": (
+        "checkpoints-v1", "maia3_zero.pt",
         "5aef9c16cdfb9e3aa7c850c3c4ee438a697dafa44afe7b307ecf779b7ae0f704",
+    ),
+    "base_3k_v1.pt": (
+        "checkpoints-v1", "base_3k.pt",
+        "271aece522a785f3f4e5dfd7f17939ce8f83a3f7a00ee6d456534971ecb55acf",
+    ),
+    "style_token_3k_v1.pt": (
+        "checkpoints-v1", "style_token_3k.pt",
+        "58d5875a6ef1833a79acfb1e24347d7253882c042d1f887b654bb0208527f513",
+    ),
 }
+
+# name -> sha256 of the released artifact (kept for callers of the old API)
+KNOWN_CHECKPOINTS = {name: sha for name, (_, _, sha) in RELEASED.items()}
 
 
 def cache_dir() -> Path:
@@ -117,7 +138,8 @@ def _reject_lfs_pointer(path: Path) -> None:
 
 
 def _download(name: str, dest: Path) -> Path:
-    url = _RELEASE_URL.format(name=name)
+    tag, asset, _ = RELEASED.get(name, ("checkpoints-v1", name, None))
+    url = _RELEASE_URL.format(tag=tag, name=asset)
     logger.info("downloading %s -> %s", url, dest)
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_name(dest.name + ".part")
