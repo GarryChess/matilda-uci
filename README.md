@@ -1,6 +1,12 @@
 # Matilda
 
-## [paper](https://arxiv.org/abs/2606.25176)/[website](https://garrychess.ai)/[discord](https://discord.com/invite/RtWdaky4f)
+## [paper](https://arxiv.org/abs/2606.25176)/[code & reproduction](https://github.com/GarryChess/matilda-aaai)/[play Matilda](https://www.garrychess.ai/matilda)/[website](https://garrychess.ai)/[discord](https://discord.com/invite/RtWdaky4f)
+
+> **Accepted to AAAI-27 (main technical track).** Paper:
+> [arXiv:2606.25176](https://arxiv.org/abs/2606.25176). Code and reproduction
+> for the paper: [GarryChess/matilda-aaai](https://github.com/GarryChess/matilda-aaai).
+> Play Matilda at https://www.garrychess.ai/matilda. This engine ships the
+> paper's final (camera-ready) model.
 
 <img src="assets/botvinnik_1962.jpg" align="right" width="180" alt="Mikhail Botvinnik, 1962">
 
@@ -40,19 +46,20 @@ do max depth searches.
 
 ## What the re-ranker buys over raw Maia-3
 
-Move-prediction improvement (NLL on held-out human games) of the shipped
-re-ranker over the frozen Maia-3 prior, by rating band — from the paper's
-results; 95% player-bootstrap CIs and the regeneration command for every
-number are in the [paper repo](https://github.com/GarryChess/matilda1-paper)'s
-RESULTS.md:
+Move-prediction improvement (NLL on held-out human blitz games) of the
+shipped re-ranker over the frozen Maia-3 prior, by rating band — the AAAI-27
+camera-ready results (strict-clean audited benchmark, averaged over 3
+training seeds; the shipped checkpoint is seed 0, and the seed spread is at
+most a few hundredths of a point below 3000). The code to regenerate every
+number is in [GarryChess/matilda-aaai](https://github.com/GarryChess/matilda-aaai):
 
-| Elo band | vs Maia-3 |
-|---|---|
-| 1000–2500 | ~0% — no low-Elo collapse; plays as human as Maia-3 does |
-| 2500–2800 | +0.5% |
-| 2800–2900 | +4.3% |
-| 2900–3000 | +12.0% |
-| 3000–4000 | +23.0% |
+| Elo band | vs Maia-3 | 95% player-bootstrap CI |
+|---|---|---|
+| 1000–2500 | +0.1% — no low-Elo collapse; plays as human as Maia-3 does | [0.09, 0.13] |
+| 2500–2800 | +1.7% | [1.62, 1.74] |
+| 2800–2900 | +4.1% | [3.85, 4.25] |
+| 2900–3000 | +4.9% | [4.42, 5.44] |
+| 3000+ | +8.8% (16 audited players) | [6.98, 9.63] |
 
 The gains concentrate exactly where a pure human prior runs out of training
 examples: the top of the rating pyramid, where the engine features carry
@@ -69,10 +76,17 @@ matilda-uci --elo 1500
 That's the whole install: the Maia-3 runtime comes along as the
 `maia3-runtime` dependency (the paper's pinned CSSLab/maia3 revision,
 republished on PyPI), and everything else is fetched on first run —
-the re-ranker checkpoint (`base_3k.pt`, ~6 MB, sha256-verified) from this
-repo's release assets into `~/.cache/matilda-uci`, and Maia-3's 23M weights
+the re-ranker checkpoint (`base_3k.pt`, ~6 MB, sha256-verified — the
+paper's camera-ready model) from this repo's release assets into `~/.cache/matilda-uci`, and Maia-3's 23M weights
 (~88 MB) from HuggingFace. A `git clone` needs no downloads for the
 checkpoints at all — they're in `checkpoints/` via git-lfs (`git lfs pull`).
+
+**Checkpoints.** `base_3k.pt` and `style_token_3k.pt` are the AAAI-27
+camera-ready models (the final Matilda, canonical seed 0, and the style
+transformation trained on top of it). The original preprint models remain
+available as `base_3k_v1.pt` / `style_token_3k_v1.pt` (pass them via
+`--checkpoint` / `--style-checkpoint`); the bundled demo style vectors in
+`demos/style_vectors/` were fitted against that v1 pair.
 
 Matilda drives a search engine and expects one at startup: by default it
 finds `stockfish` on your PATH ([install
@@ -163,7 +177,9 @@ to the pure human prior. `go infinite` runs on a worker thread and holds
 
 Played live on lichess.org against the real server-side AI (via the Board
 API — `demos/play_on_lichess.py`): Matilda at Elo 3200 with the Stockfish
-search controller, 5+2 clock, one game each color per level.
+search controller, 5+2 clock, one game each color per level. (These games
+and the local matrix in `demos/games/` were played with the v1 preprint
+checkpoint, `base_3k_v1.pt`.)
 
 | Opponent | Games | Score |
 |---|---|---|
@@ -217,11 +233,12 @@ GPL-3.0 — see LICENSE.
 If you use Matilda in your research, please cite:
 
 ```bibtex
-@article{carlson2026matilda,
-  title  = {Matilda: Engine-Agnostic Search with Human Policy Guidance},
-  author = {Carlson, Jason},
-  year   = {2026},
-  note   = {Preprint},
+@inproceedings{carlson2027matilda,
+  title     = {Matilda: Engine-Agnostic Search with Human Policy Guidance},
+  author    = {Carlson, Jason},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence (AAAI-27)},
+  year      = {2027},
+  note      = {arXiv:2606.25176},
 }
 ```
 

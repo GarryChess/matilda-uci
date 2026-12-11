@@ -175,3 +175,17 @@ def test_real_base_3k_loads_strict() -> None:
     sd = torch.load(BASE_CKPT, map_location="cpu")
     model = TXTC(n_players=sd["spe.weight"].shape[0] - 1)
     model.load_state_dict(sd, strict=True)  # exact key/shape match or it raises
+
+
+@pytest.mark.skipif(not BASE_CKPT.exists(), reason="real checkpoint not staged")
+def test_real_style_token_pairs_with_base() -> None:
+    """The shipped style transformation mounts on the shipped base."""
+    from matilda_uci.matilda import MatildaModel
+
+    style = REPO / "checkpoints" / "style_token_3k.pt"
+    tok = torch.load(style, map_location="cpu")
+    assert set(tok) == {"state_dict", "sdim", "n_players", "base"}
+    assert tok["state_dict"]["spe.weight"].shape == (tok["n_players"] + 1, tok["sdim"])
+    model = MatildaModel(str(BASE_CKPT), wrapper=object())
+    rows = model.load_style(str(style))
+    assert rows == tok["n_players"] + 1

@@ -20,7 +20,7 @@ Run (needs the checkpoints and the maia3 runtime):
         --base checkpoints/base_3k.pt --style checkpoints/style_token_3k.pt \
         --pids 0 25 250 2500 --elo 2000
 
-Paper-scale context: the style token is worth +0.41% move-prediction overall
+Paper-scale context (v1 preprint numbers): the style token is worth +0.41% move-prediction overall
 and +1.1-1.5% on GM bands over the same frozen base (see the paper repo's
 RESULTS.md); this demo shows the per-position mechanics of that gain.
 """

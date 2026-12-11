@@ -159,7 +159,9 @@ matilda-uci --elo 2700 \
     --style-checkpoint checkpoints/style_token_3k.pt --style-vector tal.pt
 ```
 
-Measured on held-out moves the fit never saw: the Tal vector predicts Tal's
+Measured on held-out moves the fit never saw (with the v1 preprint pair,
+`base_3k_v1.pt` + `style_token_3k_v1.pt`, which the bundled
+`demos/style_vectors/` were fitted against): the Tal vector predicts Tal's
 moves **7.8% better** (NLL) than the style-free base (top-1 60.8% → 62.8%,
 2000 OTB moves), and a Magnus vector fitted on his lichess blitz account's
 games gains **2.7%** (top-1 59.8% → 61.5%). Without a style vector the engine
