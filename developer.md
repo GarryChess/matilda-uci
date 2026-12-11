@@ -122,12 +122,21 @@ Fit a vector from a PGN of the player's games with
 `demos/fit_style_vector.py` (only the 32-d row optimizes; base and
 transformation stay frozen — the paper's post-hoc fit; break-even ≈60 moves,
 clearly positive past ≈100). The bundled vectors in `demos/style_vectors/`
-(Tal, Kasparov, Magnus) were fitted against the v1 preprint pair, so load
-them with `base_3k_v1.pt` + `style_token_3k_v1.pt` (or refit them against the
-camera-ready pair with `demos/fit_style_vector.py`). Measured on held-out
-moves with the v1 pair: a Tal vector (2000 OTB moves) predicts Tal **7.8%
-better** (NLL) than the style-free base; a Magnus vector from his lichess
-blitz account gains **2.7%**. Via UCI, the
+(Tal, Kasparov, Magnus) are fitted against the current (camera-ready) pair.
+Measured on 400 held-out moves each (2000 moves per player, 80/20 split):
+
+| Vector | Source | NLL vs style-free base | top-1 |
+|---|---|---|---|
+| `tal.pt` | 2000 OTB moves (pgnmentor) | **+3.7%** | 61.3% → 63.3% |
+| `kasparov.pt` | 2000 OTB moves (pgnmentor) | +1.6% | 59.3% → 59.0% |
+| `magnus_lichess.pt` | 2000 lichess blitz moves | +0.7% | 60.3% → 60.0% |
+
+The camera-ready base already predicts these players much better without a
+style (e.g. Kasparov's held-out NLL drops from 1.292 to 1.190), so there is
+less left for a personal vector to add than with the preprint models. The
+`*_v1.pt` vectors pair with `base_3k_v1.pt` + `style_token_3k_v1.pt`, where
+they gained 7.8% (Tal), 10.5% (Kasparov) and 2.7% (Magnus) over that older
+base. Via UCI, the
 same is `StyleCheckpoint` + `StyleVector`; `demos/style_demo.py` visualizes
 per-position distribution shifts.
 

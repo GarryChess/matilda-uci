@@ -85,8 +85,9 @@ checkpoints at all — they're in `checkpoints/` via git-lfs (`git lfs pull`).
 camera-ready models (the final Matilda, canonical seed 0, and the style
 transformation trained on top of it). The original preprint models remain
 available as `base_3k_v1.pt` / `style_token_3k_v1.pt` (pass them via
-`--checkpoint` / `--style-checkpoint`); the bundled demo style vectors in
-`demos/style_vectors/` were fitted against that v1 pair.
+`--checkpoint` / `--style-checkpoint`). The demo style vectors in
+`demos/style_vectors/` match the current models; their v1 counterparts are
+the `*_v1.pt` files.
 
 Matilda drives a search engine and expects one at startup: by default it
 finds `stockfish` on your PATH ([install

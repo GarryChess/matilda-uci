@@ -159,11 +159,12 @@ matilda-uci --elo 2700 \
     --style-checkpoint checkpoints/style_token_3k.pt --style-vector tal.pt
 ```
 
-Measured on held-out moves the fit never saw (with the v1 preprint pair,
-`base_3k_v1.pt` + `style_token_3k_v1.pt`, which the bundled
-`demos/style_vectors/` were fitted against): the Tal vector predicts Tal's
-moves **7.8% better** (NLL) than the style-free base (top-1 60.8% → 62.8%,
-2000 OTB moves), and a Magnus vector fitted on his lichess blitz account's
-games gains **2.7%** (top-1 59.8% → 61.5%). Without a style vector the engine
+Measured on held-out moves the fit never saw, with the current models: the
+bundled Tal vector (`demos/style_vectors/tal.pt`, 2000 OTB moves) predicts
+Tal's moves **3.7% better** (NLL) than the style-free base (top-1 61.3% →
+63.3%); Kasparov gains 1.6% and a Magnus vector from his lichess blitz games
+0.7%. The camera-ready base is already much closer to these players without a
+style, so the margins are smaller than with the preprint models (where the
+`*_v1.pt` vectors gained 7.8% / 10.5% / 2.7%). Without a style vector the engine
 runs entirely style-free — the "no style" case needs no weights at all. Fits
 break even around ~60 moves of games and are clearly positive past ~100.
