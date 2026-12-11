@@ -1,5 +1,7 @@
 # Matilda
 
+[![arXiv](https://img.shields.io/badge/arXiv-2606.25176-b31b1b.svg)](https://arxiv.org/abs/2606.25176)
+
 ## [paper](https://arxiv.org/abs/2606.25176)/[code & reproduction](https://github.com/GarryChess/matilda-aaai)/[play Matilda](https://www.garrychess.ai/matilda)/[website](https://garrychess.ai)/[discord](https://discord.com/invite/RtWdaky4f)
 
 > **Accepted to AAAI-27 (main technical track).** Paper:
